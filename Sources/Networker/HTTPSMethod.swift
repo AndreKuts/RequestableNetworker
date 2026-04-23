@@ -2,28 +2,12 @@
 //  Created by Andrew Kuts on 2022-12-02.
 //
 
-import Foundation
+public enum HTTPMethod: String {
 
-public enum HTTPSMethod: String {
+	case get = "GET"
+	case post = "POST"
+	case put = "PUT"
+	case patch = "PATCH"
+	case delete = "DELETE"
 
-	case get
-	case post
-	case put
-	case patch
-	case delete
-
-	var name: String {
-		switch self {
-		case .get:
-			return "GET"
-		case .post:
-			return "POST"
-		case .put:
-			return "PUT"
-		case .patch:
-			return "PATCH"
-		case .delete:
-			return "DELETE"
-		}
-	}
 }

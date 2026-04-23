@@ -5,8 +5,8 @@
 import Foundation
 
 public enum NetworkerError: Error {
-	case noData(Error?)
-	case noResponse(Error?)
-	case baseError(Error?)
+
+	case noResponse
 	case statusCodeError(Int, Data?)
+
 }

@@ -12,7 +12,7 @@ public protocol HostProvider {
 
 }
 
-extension HostProvider {
+public extension HostProvider {
 
 	var root: Endpoint { .root(url: url) }
 

@@ -7,8 +7,6 @@ import Combine
 
 public protocol NetworkerProtocol {
 
-	init(session: URLSession, dependency: NetworkerDependency)
-
 	func getPublisher<T: Decodable>(type: T.Type, requestable: Requestable) -> AnyPublisher<T, Error>
 	func getAsync<T: Decodable>(type: T.Type, requestable: Requestable) async throws -> T
 }
@@ -29,13 +27,13 @@ public struct Networker: NetworkerProtocol {
 	}
 
 	public func getPublisher<T: Decodable>(type: T.Type, requestable: Requestable) -> AnyPublisher<T, Error> {
-		self.session.dataTaskPublisher(for: requestable.urlRequest)
+		self.session.dataTaskPublisher(for: requestable.makeURLRequest())
 			.tryMap { try dependency.validateAndDecode(response: $0.response, withData: $0.data) }
 			.eraseToAnyPublisher()
 	}
 
 	public func getAsync<T: Decodable>(type: T.Type, requestable: Requestable) async throws -> T {
-		let (data, response) = try await session.data(for: requestable.urlRequest)
+		let (data, response) = try await session.data(for: requestable.makeURLRequest())
 		return try dependency.validateAndDecode(response: response, withData: data)
 	}
 }

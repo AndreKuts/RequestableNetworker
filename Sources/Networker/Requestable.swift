@@ -9,30 +9,28 @@ public typealias Parameters = [String : Any]
 
 public protocol Requestable {
 
-	var method: HTTPSMethod { get }
+	var method: HTTPMethod { get }
 	var headers: Headers? { get }
 	var body: Data? { get }
 	var endpoint: Endpoint { get }
-	var parameters: Parameters { get }
 	var encoder: ParametersEncoder { get }
-	var urlRequest: URLRequest { get }
+	func makeURLRequest() -> URLRequest
+
 }
 
 public extension Requestable {
 
-	var method: HTTPSMethod { .get }
+	var method: HTTPMethod { .get }
 
 	var headers: Headers? { nil }
 
 	var body: Data? { nil }
 
-	var parameters: Parameters { [:] }
-
 	var encoder: ParametersEncoder {
 		DefaultParametersEncoder.shared
 	}
 
-	var urlRequest: URLRequest {
+	func makeURLRequest() -> URLRequest {
 		var request = encoder.encode(self)
 		request.httpMethod = method.rawValue
 		request.allHTTPHeaderFields = makeHeaders()
@@ -40,12 +38,13 @@ public extension Requestable {
 	}
 
 	private func makeHeaders() -> [String: String] {
-		var headers = self.headers ?? [:]
+		var result = encoder.headers ?? [:]
 
-		for header in encoder.headers ?? [:] {
-			headers[header.key] = header.value
+		for header in self.headers ?? [:] {
+			result[header.key] = header.value
 		}
 
-		return headers
+		return result
 	}
+
 }

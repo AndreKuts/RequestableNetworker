@@ -17,4 +17,5 @@ public indirect enum Endpoint {
 			return endpoint.url.appendingPathComponent(path)
 		}
 	}
+
 }

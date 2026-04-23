@@ -27,7 +27,7 @@ public final class SSLDelegate: NSObject, SSLPiningDelegate {
 			protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
 			let serverTrust = protectionSpace.serverTrust
 		else {
-			completionHandler(.cancelAuthenticationChallenge, nil)
+			completionHandler(.performDefaultHandling, nil)
 			return
 		}
 
@@ -37,4 +37,5 @@ public final class SSLDelegate: NSObject, SSLPiningDelegate {
 			completionHandler(.cancelAuthenticationChallenge, nil)
 		}
 	}
+
 }

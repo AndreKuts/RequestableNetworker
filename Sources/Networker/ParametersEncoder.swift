@@ -5,15 +5,17 @@
 import Foundation
 
 public protocol ParametersEncoder {
+
 	var headers: Headers? { get }
 	func encode<T: Requestable>(_ requestable: T) -> URLRequest
+
 }
 
 struct DefaultParametersEncoder: ParametersEncoder {
 
 	static let shared = DefaultParametersEncoder()
 
-	let headers: Headers? = [:]
+	let headers: Headers? = nil
 
 	private init() { }
 
@@ -23,4 +25,5 @@ struct DefaultParametersEncoder: ParametersEncoder {
 		request.httpBody = requestable.body
 		return request
 	}
+
 }

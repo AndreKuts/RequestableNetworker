@@ -20,22 +20,17 @@ public struct DefaultNetworkerDependency: NetworkerDependency {
 	}
 
 	public func validateAndDecode<T: Decodable>(response: URLResponse, withData data: Data) throws -> T {
+		guard let httpResponse = response as? HTTPURLResponse else {
+			throw NetworkerError.noResponse
+		}
 
-		let statusCode = response.code ?? -1
-		let responseGroup = response.responseGroup
+		let statusCode = httpResponse.statusCode
+		let responseGroup = HTTPResponseType(rawValue: statusCode)
 
-		guard responseGroup != .success(code: statusCode) else {
+		guard case .success = responseGroup else {
 			throw NetworkerError.statusCodeError(statusCode, data)
 		}
 
 		return try decoder.decode(T.self, from: data)
 	}
-}
-
-extension URLResponse {
-
-	var code: Int? { (self as? HTTPURLResponse)?.statusCode }
-
-	var responseGroup: HTTPSResponseType { HTTPSResponseType(rawValue: code ?? -1) }
-
 }
