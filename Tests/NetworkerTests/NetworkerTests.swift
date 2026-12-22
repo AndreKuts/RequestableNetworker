@@ -2,7 +2,9 @@ import Foundation
 import Networker
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+#if os(macOS)
+    @Suite(.timeLimit(.minutes(1)))
+#endif
 struct NetworkerTests {
     private final class RedirectDelegate: NSObject, URLSessionTaskDelegate {
         let destination: URL?

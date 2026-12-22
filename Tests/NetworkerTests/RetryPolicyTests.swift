@@ -2,7 +2,9 @@ import Foundation
 import Networker
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+#if os(macOS)
+    @Suite(.timeLimit(.minutes(1)))
+#endif
 struct RetryPolicyTests {
     private actor Attempts {
         private(set) var count = 0

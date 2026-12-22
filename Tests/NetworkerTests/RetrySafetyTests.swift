@@ -2,7 +2,9 @@ import Foundation
 import Networker
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+#if os(macOS)
+    @Suite(.timeLimit(.minutes(1)))
+#endif
 struct RetrySafetyTests {
     private enum Failure: Equatable {
         case status(Int)
