@@ -1,0 +1,65 @@
+name: Networker
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  minimum:
+    name: Swift 6.2 minimum toolchain
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the compiler and run the test suite
+        run: |
+          xcodebuild -version
+          xcrun swift --version | grep -F 'Swift version 6.2'
+          xcrun swift test -Xswiftc -warnings-as-errors
+      - name: Run the offline client
+        run: xcrun swift run --package-path Examples -c release -Xswiftc -warnings-as-errors CatalogExample
+
+  verify:
+    name: Apple platforms
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check formatting
+        run: |
+          xcodebuild -version
+          xcrun swift --version
+          xcrun swift format lint --strict --recursive Package.swift Sources Tests \
+            Examples/Package.swift Examples/Sources Benchmarks
+      - name: Run Debug tests with Thread Sanitizer
+        run: xcrun swift test --sanitize thread -Xswiftc -warnings-as-errors
+      - name: Run Release tests and check public clients
+        run: |
+          xcrun swift test -c release -Xswiftc -warnings-as-errors
+          bin=$(xcrun swift build -c release --show-bin-path)
+          xcrun swiftc -swift-version 6 -typecheck -I "$bin" -I "$bin/Modules" Benchmarks/Benchmark.swift
+          xcrun swiftc -swift-version 6 -typecheck -warnings-as-errors -parse-as-library \
+            -default-isolation MainActor -I "$bin" -I "$bin/Modules" Examples/Sources/CatalogExample/*.swift
+      - name: Build documentation
+        run: |
+          xcodebuild docbuild -scheme Networker -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/Documentation" OTHER_DOCC_FLAGS="--warnings-as-errors"
+      - name: Test on the iOS simulator
+        run: |
+          xcodebuild -scheme Networker -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
+            -derivedDataPath "$RUNNER_TEMP/Networker" CODE_SIGNING_ALLOWED=NO test
