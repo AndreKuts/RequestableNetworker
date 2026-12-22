@@ -3,18 +3,21 @@ name: Networker
 on:
   push:
     branches: [main]
-    tags: ['[0-9]*.[0-9]*.[0-9]*']
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
   minimum:
-    name: Swift 6.2 minimum toolchain
-    runs-on: macos-15
-    timeout-minutes: 20
+    name: Swift 6.2 and iOS
+    runs-on: macos-26-intel
+    timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
     steps:
@@ -28,9 +31,17 @@ jobs:
           xcrun swift test -Xswiftc -warnings-as-errors
       - name: Run the offline client
         run: xcrun swift run --package-path Examples -c release -Xswiftc -warnings-as-errors CatalogExample
+      - name: Test on the iOS simulator
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+        run: |
+          xcodebuild -scheme Networker -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
+            -derivedDataPath "$RUNNER_TEMP/Networker" -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO test
 
   verify:
-    name: Apple platforms
+    name: macOS and documentation
     runs-on: macos-26-intel
     timeout-minutes: 25
     env:
@@ -58,8 +69,3 @@ jobs:
         run: |
           xcodebuild docbuild -scheme Networker -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/Documentation" OTHER_DOCC_FLAGS="--warnings-as-errors"
-      - name: Test on the iOS simulator
-        run: |
-          xcodebuild -scheme Networker -configuration Debug \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
-            -derivedDataPath "$RUNNER_TEMP/Networker" CODE_SIGNING_ALLOWED=NO test

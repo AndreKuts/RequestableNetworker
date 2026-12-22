@@ -10,7 +10,6 @@ struct Item: Codable, Equatable, Sendable {
 
 func makeConfiguration() -> URLSessionConfiguration {
     let configuration = URLSessionConfiguration.ephemeral
-    configuration.timeoutIntervalForRequest = 5
     configuration.protocolClasses = [MockURLProtocol.self]
     return configuration
 }

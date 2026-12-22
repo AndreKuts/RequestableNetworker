@@ -78,17 +78,17 @@ xcodebuild -scheme Networker -configuration Debug -destination "platform=iOS Sim
     -derivedDataPath "$scratch/ios" CODE_SIGNING_ALLOWED=NO test
 ```
 
-[CI](.github/workflows/ci.yml) checks pull requests, pushes to main and version tags. The minimum
-toolchain job runs the full suite and the [offline client](Examples/README.md) on Swift 6.2 with
-Xcode 26.0.1. A second job uses Xcode 26.6 for strict lint, Thread Sanitizer, Release tests, client
-checks with main actor isolation, documentation and the iOS simulator.
+[CI](.github/workflows/ci.yml) checks pull requests and pushes to main. Two jobs run in parallel on
+Intel Macs. One runs the full suite and the [offline client](Examples/README.md) on Swift 6.2 with
+Xcode 26.0.1, then tests on the iOS simulator with Xcode 26.6. The other uses Xcode 26.6 for strict
+lint, Thread Sanitizer, Release tests, client checks with main actor isolation and documentation.
 
 ## Release checks
 
 Update the [release notes](CHANGELOG.md) and migration guide when changing public API. Compare the
 example output with its README. Verify the package from a clean copy of the proposed release files.
 Before tagging, check that the reviewed tree matches the commit and that both CI jobs passed.
-Use a semantic version tag such as `2.0.0`. The tag workflow runs checks only.
+Tag that exact commit with a semantic version such as `2.0.0`. Tags do not trigger a second CI run.
 
 ## Performance checks
 
